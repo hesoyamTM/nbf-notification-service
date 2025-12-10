@@ -1,0 +1,23 @@
+env: "dev"
+
+grpc:
+  host: "0.0.0.0"
+  port: 50059
+
+postgres:
+  host: "notification-postgres"
+  port: 5432
+  user: "postgres"
+  password: "postgres"
+  database: "nbf_notification_service"
+  migration_dir: "./migrations"
+
+redpanda:
+  brokers:
+    - "redpanda:9092"
+  group_id: "notification-service"
+  topics:
+    - "matcher.group.accept"
+    - "matcher.group.leave"
+    - "matcher.group.kick"
+    - "matcher.user.join-request"

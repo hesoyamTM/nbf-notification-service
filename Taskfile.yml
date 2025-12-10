@@ -1,0 +1,12 @@
+version: "3"
+
+tasks:
+  run:
+    desc: Run the service
+    cmds:
+      - go run cmd/api/main.go --config ./config/local.yaml
+
+  docker:
+    desc: Build docker image
+    cmds:
+      - docker buildx build --platform linux/amd64,linux/arm64,linux/arm/v7 -t hestm/nbf-notification-service:latest . --push
