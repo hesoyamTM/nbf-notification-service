@@ -87,21 +87,30 @@ func (s *server) GettingNotification(req *notificationv1.GettingNotificationRequ
 	}
 	defer s.notificationService.StopGettingNotification(stream.Context(), userID)
 
-	for notification := range ch {
-		if err := stream.Send(&notificationv1.GettingNotificationResponse{
-			Notification: &notificationv1.Notification{
-				Id:        notification.ID.String(),
-				Title:     notification.Title,
-				Body:      notification.Body,
-				CreatedAt: timestamppb.New(notification.CreatedAt),
-				Read:      notification.Read,
-			},
-		}); err != nil {
-			return fmt.Errorf("%s: %w", op, err)
+	for {
+		select {
+		case notification, ok := <-ch:
+			if !ok {
+				return nil
+			}
+
+			if err := stream.Send(&notificationv1.GettingNotificationResponse{
+				Notification: &notificationv1.Notification{
+					Id:        notification.ID.String(),
+					Title:     notification.Title,
+					Body:      notification.Body,
+					CreatedAt: timestamppb.New(notification.CreatedAt),
+					Read:      notification.Read,
+				},
+			}); err != nil {
+				return fmt.Errorf("%s: %w", op, err)
+			}
+		case <-stream.Context().Done():
+			l.Info("GettingNotification done")
+
+			return nil
 		}
 	}
-
-	l.Info("GettingNotification done")
 
 	return nil
 }
